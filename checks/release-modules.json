@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "description": "Diagnostic native WGPU modules published from moui-mbt/moui_wgpu.",
+  "releaseStages": [
+    "renderers"
+  ],
+  "modules": [
+    {
+      "name": "wzzc-dev/moui_wgpu_renderer",
+      "directory": "moui_wgpu_renderer",
+      "version": "0.11.1",
+      "publication": "public",
+      "role": "renderer",
+      "releaseStage": "renderers",
+      "repository": "https://github.com/moui-mbt/moui_wgpu.git"
+    },
+    {
+      "name": "wzzc-dev/moui_3d_wgpu_renderer",
+      "directory": "moui_3d_wgpu_renderer",
+      "version": "0.11.1",
+      "publication": "public",
+      "role": "renderer",
+      "releaseStage": "renderers",
+      "repository": "https://github.com/moui-mbt/moui_wgpu.git"
+    }
+  ]
+}
