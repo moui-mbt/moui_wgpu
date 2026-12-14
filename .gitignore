@@ -1,0 +1,7 @@
+/target/
+/_build/
+/.mooncakes/
+/.moon/
+*.log
+.DS_Store
+artifacts/
