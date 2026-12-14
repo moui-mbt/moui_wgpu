@@ -1,0 +1,94 @@
+name: Native WGPU CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moui-wgpu-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Compile and unit tests only need a linkable Skia stub; the real Skia
+  # release is not part of this diagnostic repository's validation contract.
+  MOUI_SKIA_DISABLE_PREBUILD_SKIA: "1"
+
+jobs:
+  native:
+    name: ${{ matrix.os }} native
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install native Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential pkg-config unzip curl ca-certificates \
+            libwayland-dev libwayland-bin wayland-protocols libglib2.0-dev \
+            zlib1g-dev libx11-dev libxext-dev libxrandr-dev \
+            libfontconfig1-dev libfreetype-dev libharfbuzz-dev \
+            ninja-build clang libvulkan-dev
+
+      - name: Prepare wgpu-native
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/prepare-wgpu-native
+
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Set up MoonBit
+        uses: ./.github/actions/setup-moonbit
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          moon version --all
+          moon update
+
+      - name: Check workspace
+        if: runner.os != 'Windows'
+        shell: bash
+        run: moon check --target native
+
+      - name: Check Windows packages
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          moon check moui_wgpu_renderer --target native
+          moon check moui_3d_wgpu_renderer --target native
+          moon check examples/three_d_viewer_native/app --target native
+          moon check examples/three_d_physics_viewer/app --target native
+
+      - name: Test native renderers and examples
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ runner.os }}" != "Windows" ]]; then
+            moon test moui_wgpu_renderer --target native
+          fi
+          moon test moui_3d_wgpu_renderer --target native
+          moon test examples/three_d_viewer_native/app --target native
+          moon test examples/three_d_physics_viewer/app --target native
+
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        shell: bash
+        run: moon fmt --check
