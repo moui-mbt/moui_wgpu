@@ -15,10 +15,10 @@ browser-facing 3D WebGPU provider; this repository owns the native
 The package namespace remains `wzzc-dev/*`; only the GitHub repository moved to
 `moui-mbt/moui_wgpu`.
 
-These modules consume the published MoUI 0.11.0 packages from the registry:
-`wzzc-dev/moui@0.11.0`, `wzzc-dev/moui_3d@0.11.0`, and
-`Milky2018/wgpu_mbt@0.16.2`. The examples additionally pin
-`wzzc-dev/moui_skia_renderer@0.11.0`,
+These modules consume the published MoUI framework `0.11.3` packages from the
+registry: `wzzc-dev/moui@0.11.3` and `Milky2018/wgpu_mbt@0.16.2`, plus the
+`moui_3d` addon pinned at `wzzc-dev/moui_3d@0.11.0`. The examples additionally
+pin `wzzc-dev/moui_skia_renderer@0.11.3`,
 `wzzc-dev/moui_3d_physics@0.11.0`, and
 `wzzc-dev/moui_3d_physics_rapier@0.11.0`. There is no sibling MoUI checkout or
 path override in this repository.
